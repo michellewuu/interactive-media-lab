@@ -20,9 +20,9 @@ The six records distinguish observation, interpretation and limits of the eviden
 
 ## Reverse Diffusion
 
-A luminance filter samples a portrait on a five-pixel grid. Up to 2,000 particles follow 140 steps of accumulated Gaussian noise. Drag **Noise** to pause at a step or choose **Restart** to watch the portrait reform. The reverse motion follows precomputed targets with damping and drift. It is a visual simulation with no model training or inference.
+A luminance filter samples a portrait on a five-pixel grid. Up to 5,000 particles follow 140 steps of accumulated Gaussian noise. Drag **Noise** to pause at a step or choose **Restart** to watch the portrait reform. The reverse motion follows precomputed targets with damping and drift. It is a visual simulation with no model training or inference.
 
-Two step-major `Float32Array` buffers hold x and y coordinates. Their maximum combined size is `2 × 140 × 2,000 × 4 = 2,240,000` bytes, excluding canvas and other application memory. Keeping the history makes it possible to seek directly without replaying earlier steps.
+Two step-major `Float32Array` buffers hold x and y coordinates. Their maximum combined size is `2 × 140 × 5,000 × 4 = 5,600,000` bytes, excluding canvas and other application memory. Keeping the history makes it possible to seek directly without replaying earlier steps.
 
 The sample works without permissions. **Use camera** requests video only, processes frames in the tab and stops the stream when you switch back to the sample or hide the page.
 
