@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Browser checks · Interactive Media Lab</title>
+    <style>
+      body {
+        font: 16px system-ui;
+        margin: 2em;
+        color: #222;
+      }
+      iframe {
+        width: 100%;
+        height: 600px;
+        border: none;
+      }
+      li {
+        padding: 4px;
+      }
+      #status {
+        font-weight: bold;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Browser checks</h1>
+    <p id="status" role="status">Running…</p>
+    <ol></ol>
+    <script type="module">
+      const frame = document.createElement('iframe');
+      frame.title = 'Project under test';
+      frame.allow = "camera 'none'";
+      const status = document.querySelector('#status');
+      const get = () => frame.contentDocument;
+      const errors = [];
+      const node = (selector) => get().querySelector(selector);
+      async function waitFor(predicate) {
+        const end = performance.now() + 20000;
+        while (!predicate()) {
+          if (performance.now() > end) throw new Error('Timed out: ' + predicate);
+          await new Promise((resolve) => setTimeout(resolve, 60));
+        }
+      }
+      async function open(path) {
+        await new Promise((resolve) => {
+          frame.onload = () => {
+            frame.contentWindow.addEventListener('error', (event) => errors.push(event.message));
+            resolve();
+          };
+          frame.src = '../' + path;
+          if (!frame.isConnected) document.body.append(frame);
+        });
+      }
+      function check(ok, label) {
+        if (!ok) throw new Error(label);
+        const item = document.createElement('li');
+        item.textContent = 'PASS · ' + label;
+        document.querySelector('ol').append(item);
+      }
+      const engine = () =>
+        frame.contentWindow.performance
+          .getEntriesByType('resource')
+          .some((r) => r.name.includes('aframe.min.js'));
+      try {
+        await open('beyond-the-image/?view=notes&record=DH-02');
+        check(!engine() && node('.archive-cards article'), 'Notes load without requesting A-Frame');
+        node('[data-view=model]').click();
+        node('[data-site=yarchen]').click();
+        node('#steps button:nth-child(3)').click();
+        await waitFor(() => node('#stage[aria-busy=false]'));
+        check(
+          node('#sourceType').textContent.startsWith('YG-03'),
+          'Latest record wins during renderer startup',
+        );
+        check(engine() && node('a-scene canvas'), 'Full WebGL viewer initialized');
+        check(
+          get().querySelectorAll('a-scene [camera]').length === 1 &&
+            node('a-scene').camera === node('#orbit-camera').getObject3D('camera'),
+          'The orbit controls drive the active camera',
+        );
+        await waitFor(() => get().querySelectorAll('.hotspot').length === 3);
+        check(
+          node('.hotspot:last-child').getAttribute('color') === '#ffe0a1',
+          'The highlighted WebGL marker matches the record',
+        );
+        node('[data-site=temple]').click();
+        node('[data-site=yarchen]').click();
+        await waitFor(() => get().querySelectorAll('.hotspot').length === 3);
+        check(
+          node('#sourceType').textContent.startsWith('YG-01'),
+          'Changing sites resets selection',
+        );
+        node('[data-view=practice]').click();
+        node('.archive-cards button').click();
+        check(
+          node('#sourceType').textContent.startsWith('YG-01'),
+          'Locate in model opens the selected record',
+        );
+        frame.contentWindow.history.back();
+        await waitFor(() => !node('#alt-view').hidden);
+        check(
+          node('[data-view=practice]').getAttribute('aria-pressed') === 'true',
+          'Back restores the previous reading view',
+        );
+        await open('beyond-the-image/?lite&record=DH-03');
+        await waitFor(() => node('#stage[aria-busy=false]'));
+        check(!engine() && node('#stage>canvas'), 'Lite mode skips the engine');
+        check(
+          node('#recordTitle').textContent === 'The festival lawn',
+          'Deep link selects record and site',
+        );
+        for (const [site, code] of [
+          ['yarchen', 'YG'],
+          ['temple', 'DH'],
+        ]) {
+          node('[data-site=' + site + ']').click();
+          const buttons = [...get().querySelectorAll('#steps button')];
+          check(
+            buttons.length === 3 &&
+              buttons.every((b, i) => {
+                b.click();
+                return node('#sourceType').textContent.startsWith(code + '-0' + (i + 1));
+              }),
+            'All markers resolve for ' + site,
+          );
+        }
+        await open('reverse-diffusion/');
+        await waitFor(() => node('#message').textContent.includes('particles'));
+        check(node('#camera').textContent === 'Use camera', 'Sample runs without camera access');
+        const slider = node('#noise');
+        slider.value = 70;
+        slider.dispatchEvent(new Event('input'));
+        await waitFor(() => node('#value').textContent.startsWith('70 '));
+        check(
+          node('#play').textContent === 'Play' && node('#value').textContent.startsWith('70 '),
+          'Seeking pauses playback at the requested step',
+        );
+        node('#tone').click();
+        check(
+          node('#tone').getAttribute('aria-pressed') === 'true',
+          'Color can change while paused',
+        );
+        node('#again').click();
+        check(node('#play').textContent === 'Pause', 'Restart resumes playback');
+        check(errors.length === 0, errors.join(', ') || 'No uncaught errors during interaction');
+        status.textContent = 'Passed ' + document.querySelectorAll('li').length + ' checks';
+      } catch (e) {
+        status.textContent = 'Failed · ' + e.message;
+        console.error(e);
+      }
+    </script>
+  </body>
+</html>

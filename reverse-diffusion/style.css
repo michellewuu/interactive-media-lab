@@ -1,0 +1,122 @@
+:root {
+  --gold: #885e24;
+  --mute: #645f59;
+  --mono: monospace;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  background: #fdfcf9;
+  color: #211f22;
+  font:
+    18px/1.6 Georgia,
+    serif;
+  margin: 0;
+}
+header {
+  width: min(94%, 980px);
+  font-size: 15px;
+  margin: 28px auto;
+  display: flex;
+  justify-content: space-between;
+}
+a {
+  color: inherit;
+  text-underline-offset: 4px;
+}
+main {
+  width: min(92%, 640px);
+  margin: 54px auto 100px;
+}
+h1 {
+  font-size: clamp(38px, 7vw, 64px);
+  line-height: 1.1;
+  letter-spacing: -0.05em;
+  margin: 0;
+  font-weight: 400;
+}
+h1,
+.meta,
+.entry-sub {
+  text-align: center;
+}
+h2 {
+  margin-top: 40px;
+  margin-bottom: 0;
+  font-weight: 400;
+  font-size: 24px;
+}
+.meta {
+  color: var(--mute);
+  font-size: 15px;
+  margin-bottom: 28px;
+}
+.entry-sub {
+  font-style: italic;
+  margin: 10px 0;
+}
+button {
+  background: none;
+  border: none;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+a:hover,
+button:hover {
+  color: var(--gold);
+}
+canvas {
+  display: block;
+}
+#experiment {
+  margin: 0 0 45px;
+  scroll-margin: 18px;
+}
+#screen {
+  background: #0e0d11;
+  aspect-ratio: 4/3;
+}
+#screen canvas {
+  width: 100% !important;
+  height: auto !important;
+}
+.controls,
+.step {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 13px 0;
+  font-size: 16px;
+}
+.controls button {
+  padding: 7px 0;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.controls button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.step,
+output,
+#message {
+  font: 12px/1.6 var(--mono);
+}
+.step input {
+  flex: 1;
+  accent-color: var(--gold);
+  min-width: 60px;
+}
+.privacy {
+  font-size: 14px;
+  color: var(--mute);
+}
+@media (max-width: 480px) {
+  .controls {
+    font-size: 14px;
+  }
+}
