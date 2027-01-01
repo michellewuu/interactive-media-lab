@@ -1,0 +1,32 @@
+name: Import verified projects
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/ci.yml']
+permissions:
+  contents: write
+jobs:
+  import:
+    if: github.repository == 'michellewuu/interactive-media-lab' && github.event.before == '828343b07330d2c3692665e5e78243952510b733'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify and import both projects
+        shell: bash
+        run: |
+          set -euo pipefail
+          test ! -e index.html
+          echo '2f87044302f266519080b4e19844178612023b2aa008ec676230ae568ecb3501  interactive-media-lab.tar.gz' | sha256sum --check
+          tar -xzf interactive-media-lab.tar.gz
+          git rm -- interactive-media-lab.tar.gz
+          sources=(.gitattributes .gitignore .nojekyll README.md package.json index.html beyond-the-image reverse-diffusion vendor tests)
+          (
+            export GIT_INDEX_FILE="$RUNNER_TEMP/projects-index"
+            git add -- "${sources[@]}"
+            test "$(git write-tree)" = '18d052688251d6d961d77628f4a8b4714a41505f'
+          )
+          git add -- "${sources[@]}"
+          node --test tests/*.test.js
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Publish Beyond the Image and Reverse Diffusion'
+          git push origin HEAD:main
