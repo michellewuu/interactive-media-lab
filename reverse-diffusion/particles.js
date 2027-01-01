@@ -1,5 +1,5 @@
 export const STEPS = 140;
-export const LIMIT = 2000;
+export const LIMIT = 5000;
 
 export function samplePixels(pixels, width, height) {
   const candidates = [];
