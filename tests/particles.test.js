@@ -2,11 +2,14 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { samplePixels, noiseSchedule, STEPS, LIMIT } from '../reverse-diffusion/particles.js';
 
-test('a bright frame is capped without trimming its lower edge', () => {
+test('5,000 particles span the full frame and fit the coordinate budget', () => {
   const points = samplePixels(new Uint8ClampedArray(640 * 480 * 4).fill(255), 640, 480);
+  assert.equal(LIMIT, 5000);
   assert.equal(points.length, LIMIT);
   assert.equal(points[0].y, 0);
   assert.equal(points.at(-1).y, 475);
+  const { xs, ys } = noiseSchedule(points, () => 0);
+  assert.equal(xs.byteLength + ys.byteLength, 5_600_000);
 });
 test('an empty exposure creates no particles and needs no random numbers', () => {
   const points = samplePixels(new Uint8Array(400), 10, 10);
